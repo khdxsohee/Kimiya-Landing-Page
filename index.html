@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kimiyā — Independent Chemistry Research</title>
+<meta name="description" content="Kimiyā is an independent chemistry research practice: synthesis, isolation, analysis. From first weigh-out to final spectrum.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%231C1913"/><text x="32" y="42" font-family="Georgia" font-size="30" fill="%23F3EFE3" text-anchor="middle">Ki</text></svg>'>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --paper:#F3EFE3; --paper2:#EAE4D2; --paper3:#E2DBC6;
+  --ink:#1C1913; --ink2:#57503F; --line:rgba(28,25,19,.18); --line-soft:rgba(28,25,19,.09);
+  --verm:#C2421D; --prus:#27506F; --moss:#4E6B45; --rust:#A85A26; --plum:#6E4A78;
+  --serif:"Fraunces", Georgia, serif;
+  --sans:"Archivo", "Helvetica Neue", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  --head-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{
+  font-family:var(--sans); background:var(--paper); color:var(--ink);
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+::selection{background:var(--verm);color:var(--paper)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--verm);outline-offset:3px}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+
+/* noise grain */
+body::after{
+  content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* scroll progress */
+#prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--verm);z-index:120}
+
+/* ============ HEADER ============ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:var(--head-h);
+  background:rgba(243,239,227,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); transition:box-shadow .3s;
+}
+header.scrolled{box-shadow:0 6px 24px -14px rgba(28,25,19,.35)}
+.hrow{max-width:1200px;margin:0 auto;height:100%;padding:0 clamp(20px,4vw,48px);display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.ki-tile{
+  width:38px;height:38px;border:1.5px solid var(--ink);background:var(--paper2);
+  display:grid;place-items:center;position:relative;flex:none;
+}
+.ki-tile b{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1}
+.ki-tile i{position:absolute;top:2px;left:3px;font-style:normal;font-family:var(--mono);font-size:7.5px;color:var(--verm)}
+.brand-txt{line-height:1.15}
+.brand-txt .nm{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.02em}
+.brand-txt .tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;color:var(--ink2);text-transform:uppercase}
+nav{margin-left:auto;display:flex;align-items:center;gap:26px}
+nav a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);position:relative;padding:4px 0}
+nav a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--verm);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+nav a:hover{color:var(--ink)} nav a:hover::after{transform:scaleX(1)}
+.nav-cta{border:1px solid var(--ink);padding:8px 16px!important;color:var(--ink)!important}
+.nav-cta:hover{background:var(--ink);color:var(--paper)!important}
+.nav-cta::after{display:none}
+#burger{display:none;background:none;border:1px solid var(--ink);width:40px;height:40px;margin-left:auto;position:relative}
+#burger span{position:absolute;left:10px;right:10px;height:1.5px;background:var(--ink);transition:.3s}
+#burger span:nth-child(1){top:13px}#burger span:nth-child(2){top:19px}#burger span:nth-child(3){top:25px}
+body.menu-open #burger span:nth-child(1){top:19px;transform:rotate(45deg)}
+body.menu-open #burger span:nth-child(2){opacity:0}
+body.menu-open #burger span:nth-child(3){top:19px;transform:rotate(-45deg)}
+
+/* ============ TICKER ============ */
+.ticker{margin-top:var(--head-h);border-bottom:1px solid var(--line);overflow:hidden;background:var(--paper2)}
+.tk-track{display:flex;width:max-content;animation:tk 52s linear infinite}
+.ticker:hover .tk-track{animation-play-state:paused}
+.tk-set{display:flex;align-items:center;white-space:nowrap}
+.tk-set span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;padding:.6rem 0;color:var(--ink2)}
+.tk-set em{font-style:normal;color:var(--verm);padding:0 1.4rem}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+/* ============ HERO ============ */
+.hero{position:relative;padding:clamp(48px,7vh,84px) 0 clamp(40px,6vh,64px);overflow:hidden}
+.hero::before{ /* graph paper */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+  background-size:30px 30px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,.25) 70%,transparent);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,.25) 70%,transparent);
+}
+.hero .wrap{position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,6.3fr) minmax(0,5.7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--verm);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:34px;height:1px;background:var(--verm)}
+h1{
+  font-family:var(--serif);font-weight:500;font-size:clamp(2.5rem,5.6vw,4.6rem);
+  line-height:1.04;letter-spacing:-.015em;margin:22px 0 26px;
+}
+.ln{display:block;overflow:hidden;padding-bottom:.1em}
+.ln-in{display:inline-block;transform:translateY(115%);animation:rise 1s cubic-bezier(.19,.7,.22,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{transform:translateY(0)}}
+.ln .em{font-style:italic;color:var(--verm);font-weight:600}
+.hero-sub{max-width:46ch;color:var(--ink2);font-size:clamp(15px,1.3vw,17px)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;padding:14px 24px;border:1px solid var(--ink);
+  transition:background .25s,color .25s,transform .2s;
+}
+.btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-2px)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--verm);border-color:var(--verm)}
+.hero-note{margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink2)}
+.fu{opacity:0;animation:fu .9s ease forwards;animation-delay:var(--d,0s)}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* molecule figure */
+.fig{
+  position:relative;border:1px solid var(--ink);background:var(--paper2);overflow:hidden;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+  background-size:26px 26px;
+  aspect-ratio:1/1.02;min-height:360px;
+}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .corner{position:absolute;font-family:var(--mono);font-size:13px;color:var(--ink2)}
+.fig .c1{top:6px;left:9px}.fig .c2{top:6px;right:9px}.fig .c3{bottom:6px;left:9px}.fig .c4{bottom:6px;right:9px}
+.fig-tag{position:absolute;top:14px;left:24px;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--ink2)}
+.fig-tag .live{width:7px;height:7px;border-radius:50%;background:var(--verm);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.fig-cap{
+  position:absolute;bottom:0;left:0;right:0;padding:12px 24px;
+  background:linear-gradient(to top,var(--paper2) 65%,rgba(234,228,210,0));
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink2);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+/* formula tiles */
+.formula{margin-top:clamp(40px,6vh,64px);display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,3vw,36px);align-items:end}
+.formula-lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink2);line-height:1.9;max-width:160px}
+.ftiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ftile{border:1px solid var(--ink);background:var(--paper);padding:14px 16px 12px;position:relative;transition:transform .25s,box-shadow .25s}
+.ftile:hover{transform:translateY(-4px);box-shadow:4px 4px 0 var(--ink)}
+.ftile .z{font-family:var(--mono);font-size:9px;color:var(--verm)}
+.ftile .sym{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.1}
+.ftile .fn{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.ftile .cnt{position:absolute;top:10px;right:12px;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--verm)}
+
+/* ============ SECTION HEAD ============ */
+section{position:relative}
+.sec{padding:clamp(70px,10vh,120px) 0}
+.sec-head{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:clamp(28px,4vh,48px);position:relative;flex-wrap:wrap}
+.sec-head::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--verm);transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.2,.6,.2,1) .2s}
+.sec-head.in::after{transform:scaleX(1)}
+.sec-idx{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--verm)}
+.sec-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.7rem,3.2vw,2.6rem);letter-spacing:-.01em}
+.sec-note{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase;text-align:right}
+
+/* reveal */
+.js .rev{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.6,.2,1);transition-delay:var(--d,0s)}
+.js .rev.in{opacity:1;transform:none}
+
+/* ============ RESEARCH ROWS ============ */
+.res-row{
+  display:grid;grid-template-columns:70px 1.15fr .8fr 40px;gap:24px;align-items:center;
+  padding:26px 8px;border-bottom:1px solid var(--line);position:relative;cursor:pointer;
+  transition:background .3s,padding .3s;
+}
+.res-row:first-of-type{border-top:1px solid var(--line)}
+.res-row:hover{background:var(--paper2);padding-left:20px}
+.res-i{font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--ink2);transition:color .3s}
+.res-row:hover .res-i{color:var(--verm)}
+.res-t h3{font-family:var(--serif);font-weight:600;font-size:clamp(1.15rem,2vw,1.5rem);letter-spacing:-.01em}
+.res-t p{color:var(--ink2);font-size:14px;max-width:52ch;margin-top:4px}
+.res-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.res-tags span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px;color:var(--ink2)}
+.res-arr{font-family:var(--serif);font-size:1.4rem;transition:transform .3s,color .3s;text-align:right}
+.res-row:hover .res-arr{transform:translateX(8px);color:var(--verm)}
+#preview{
+  position:fixed;left:0;top:0;width:225px;aspect-ratio:3/4;z-index:80;pointer-events:none;
+  opacity:0;transition:opacity .3s;overflow:hidden;border:1px solid var(--ink);background:var(--paper2);
+  box-shadow:10px 12px 0 rgba(28,25,19,.15);
+}
+#preview.on{opacity:1}
+#preview img{width:100%;height:100%;object-fit:cover;animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.14) translate(-2%,2%)}}
+
+/* ============ FACILITY TILES ============ */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.tile{
+  position:relative;aspect-ratio:1/1.04;border:1px solid var(--ink);background:var(--paper);
+  padding:14px;display:flex;flex-direction:column;overflow:hidden;outline:none;
+  transition:transform .25s,box-shadow .25s;
+}
+.tile:hover,.tile:focus-visible{transform:translateY(-5px);box-shadow:5px 5px 0 var(--ink)}
+.tile-top{display:flex;justify-content:space-between;align-items:center}
+.tile-top .mono{font-size:9px;color:var(--ink2)}
+.tile-top .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--verm))}
+.tile-sym{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,2.6vw,2.5rem);margin:auto 0;line-height:1}
+.tile-sym small{font-size:.5em;font-weight:500}
+.tile-name{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.tile .spec{
+  position:absolute;inset:0;background:var(--ink);color:var(--paper);padding:16px;
+  display:flex;align-items:center;transform:translateY(101%);transition:transform .35s cubic-bezier(.2,.7,.2,1);
+}
+.tile:hover .spec,.tile:focus-visible .spec{transform:none}
+.tile .spec p{font-size:12px;line-height:1.55}
+.tile .spec .mono{display:block;margin-top:8px;font-size:9px;letter-spacing:.14em;color:var(--verm)}
+.tile.vacancy{border-style:dashed;border-width:1.5px;background:transparent;justify-content:center;align-items:center;text-align:center}
+.tile.vacancy p{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--ink2)}
+.tile.vacancy .mono{font-size:9px;letter-spacing:.16em;color:var(--verm);margin-top:8px;text-transform:uppercase}
+.fac-note{margin-top:26px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink2)}
+
+/* ============ STATS BAND ============ */
+.band{background:var(--ink);color:var(--paper);padding:clamp(56px,9vh,96px) 0}
+.band-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.stat{border-left:1px solid rgba(243,239,227,.25);padding-left:22px}
+.stat .num{font-family:var(--serif);font-weight:500;font-size:clamp(2.6rem,5vw,4.2rem);line-height:1;color:var(--paper)}
+.stat .num b{color:var(--verm);font-weight:500}
+.stat .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,239,227,.6);margin-top:12px;line-height:1.8}
+.band-note{margin-top:44px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:rgba(243,239,227,.45);text-transform:uppercase}
+
+/* ============ PUBLICATIONS ============ */
+.pub{
+  display:grid;grid-template-columns:86px 1fr 220px;gap:24px;padding:24px 10px;
+  border-bottom:1px solid var(--line);transition:background .3s;align-items:start;
+}
+.pub:first-of-type{border-top:1px solid var(--line)}
+.pub:hover{background:var(--paper2)}
+.pub-y{font-family:var(--mono);font-size:12px;color:var(--verm);padding-top:5px}
+.pub-t{font-family:var(--serif);font-weight:600;font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.35;letter-spacing:-.005em}
+.pub-a{font-size:13px;color:var(--ink2);margin-top:6px}
+.pub-a em{font-style:italic}
+.pub-r{text-align:right;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink2);display:flex;flex-direction:column;gap:8px;align-items:flex-end;padding-top:4px}
+.pub-l{color:var(--ink);border-bottom:1px solid var(--verm);padding-bottom:1px;transition:color .25s}
+.pub-l:hover{color:var(--verm)}
+.pub-more{margin-top:34px}
+
+/* ============ METHOD (sticky two-col) ============ */
+.method-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,80px)}
+.method-left{position:sticky;top:110px;align-self:start}
+.method-left h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.9rem,3.4vw,3rem);line-height:1.12;letter-spacing:-.015em}
+.method-left h2 em{font-style:italic;color:var(--verm)}
+.method-left p{color:var(--ink2);margin-top:18px;max-width:38ch}
+.sop{display:inline-block;margin-top:26px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--line);padding:8px 14px;color:var(--ink2)}
+.step{display:grid;grid-template-columns:74px 1fr;gap:20px;padding:28px 0;border-bottom:1px solid var(--line)}
+.step:first-child{border-top:1px solid var(--line)}
+.step-n{font-family:var(--serif);font-style:italic;font-size:2rem;color:var(--verm);opacity:.85}
+.step h3{font-family:var(--serif);font-weight:600;font-size:1.25rem}
+.step p{color:var(--ink2);font-size:14.5px;margin-top:6px;max-width:56ch}
+.step .mono{display:block;margin-top:10px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);opacity:.75}
+
+/* ============ PEOPLE ============ */
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.person{border:1px solid var(--ink);background:var(--paper)}
+.person .ph{overflow:hidden;aspect-ratio:4/4.6;border-bottom:1px solid var(--ink)}
+.person .ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);transition:filter .6s,transform 1.4s cubic-bezier(.2,.6,.2,1)}
+.person:hover .ph img{filter:grayscale(0);transform:scale(1.05)}
+.person .pi{padding:16px 16px 18px}
+.person .id{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--verm)}
+.person h3{font-family:var(--serif);font-weight:600;font-size:1.2rem;margin-top:6px}
+.person .role{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
+.person .bio{font-size:13px;color:var(--ink2);margin-top:10px;line-height:1.55}
+
+/* ============ CONTACT ============ */
+.contact{background:var(--paper2);border-block:1px solid var(--ink)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,90px)}
+.contact h2{font-family:var(--serif);font-weight:500;font-size:clamp(2.2rem,4.4vw,3.6rem);line-height:1.05;letter-spacing:-.015em}
+.contact h2 em{font-style:italic;color:var(--verm)}
+.contact .lead{color:var(--ink2);margin-top:20px;max-width:46ch}
+.c-detail{margin-top:34px;display:grid;gap:12px}
+.c-detail div{display:flex;gap:18px;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+.c-detail b{font-weight:500;color:var(--verm);min-width:96px;letter-spacing:.16em;font-size:9.5px;padding-top:2px;flex:none}
+.c-detail a{border-bottom:1px solid var(--ink)}
+form{display:grid;gap:26px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.field label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
+.field input,.field select,.field textarea{
+  width:100%;background:transparent;border:none;border-bottom:1px solid var(--ink);
+  font-family:var(--sans);font-size:15px;color:var(--ink);padding:8px 0;border-radius:0;
+  transition:border-color .3s;
+}
+.field textarea{resize:vertical;min-height:88px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-bottom-color:var(--verm);border-bottom-width:2px}
+
+/* ============ FOOTER ============ */
+footer{padding:clamp(60px,9vh,100px) 0 36px;position:relative;overflow:hidden}
+.foot-mark{
+  font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.02em;
+  font-size:clamp(4rem,13.5vw,11.5rem);line-height:.95;color:var(--ink);
+}
+.foot-mark span{color:var(--verm)}
+.foot-sub{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);margin-top:18px}
+.foot-grid{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.foot-col .mono{font-size:10px;letter-spacing:.14em;color:var(--ink2);line-height:2.1;text-transform:uppercase}
+.foot-col a{border-bottom:1px solid transparent;transition:border-color .25s,color .25s}
+.foot-col a:hover{color:var(--verm);border-color:var(--verm)}
+.foot-legal{margin-top:40px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+
+/* toast */
+#toast{
+  position:fixed;left:24px;bottom:24px;z-index:130;background:var(--ink);color:var(--paper);
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:16px 20px;max-width:320px;line-height:1.7;
+  transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.7,.2,1);
+  border-left:3px solid var(--verm);
+}
+#toast.show{transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1020px){
+  .hero-grid{grid-template-columns:1fr}
+  .fig{max-width:520px}
+  .res-row{grid-template-columns:48px 1fr;gap:14px}
+  .res-tags{display:none}.res-arr{display:none}
+  .band-grid{grid-template-columns:repeat(2,1fr);gap:40px 24px}
+  .people{grid-template-columns:repeat(2,1fr)}
+  .method-grid{grid-template-columns:1fr}
+  .method-left{position:static}
+  .contact-grid{grid-template-columns:1fr}
+  .pub{grid-template-columns:64px 1fr}
+  .pub-r{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;flex-wrap:wrap;text-align:left;padding-top:6px}
+}
+@media(max-width:840px){
+  nav{position:fixed;top:var(--head-h);left:0;right:0;background:var(--paper);border-bottom:1px solid var(--ink);flex-direction:column;align-items:flex-start;padding:20px clamp(20px,4vw,48px) 28px;gap:18px;transform:translateY(-130%);transition:transform .4s cubic-bezier(.2,.7,.2,1);z-index:95;margin-left:0}
+  nav.open{transform:none}
+  #burger{display:block}
+  .sec-note{display:none}
+}
+@media(max-width:640px){
+  .formula{grid-template-columns:1fr}
+  .ftiles{grid-template-columns:repeat(2,1fr)}
+  .people{grid-template-columns:1fr}
+  .f-row{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .fig{min-height:320px}
+}
+
+/* ============ REDUCED MOTION ============ */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .tk-track{animation:none}
+  .ln-in{transform:none}
+  .fu{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- ================= HEADER ================= -->
+<header id="hdr">
+  <div class="hrow">
+    <a class="brand" href="#top">
+      <span class="ki-tile" aria-hidden="true"><i>est.19</i><b>Ki</b></span>
+      <span class="brand-txt"><span class="nm">KIMIYĀ</span><br><span class="tag">Chemistry Research</span></span>
+    </a>
+    <button id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav id="nav">
+      <a href="#programme">Programme</a>
+      <a href="#facilities">Facilities</a>
+      <a href="#publications">Publications</a>
+      <a href="#method">Method</a>
+      <a href="#people">People</a>
+      <a href="#contact" class="nav-cta">Collaborate</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= TICKER ================= -->
+<div class="ticker" aria-label="Live bench status">
+  <div class="tk-track">
+    <div class="tk-set">
+      <span>NMR-400 · ONLINE</span><em>◆</em><span>GLOVEBOX · O₂ 0.4 PPM</span><em>◆</em>
+      <span>ROTAVAP-2 · RUNNING — ETOAC</span><em>◆</em><span>FUME HOOD 3 · 0.46 M/S</span><em>◆</em>
+      <span>HPLC QUEUE · 3 SAMPLES</span><em>◆</em><span>pH METER · CAL 08:12</span><em>◆</em>
+      <span>TODAY · 14 REACTIONS ON THE BOARD</span><em>◆</em><span>−80 °C FREEZER · NOMINAL</span><em>◆</em>
+      <span>LAST SAFETY AUDIT · PASSED</span><em>◆</em><span>COFFEE · C₈H₁₀N₄O₂ REPLENISHED</span><em>◆</em>
+    </div>
+    <div class="tk-set" aria-hidden="true">
+      <span>NMR-400 · ONLINE</span><em>◆</em><span>GLOVEBOX · O₂ 0.4 PPM</span><em>◆</em>
+      <span>ROTAVAP-2 · RUNNING — ETOAC</span><em>◆</em><span>FUME HOOD 3 · 0.46 M/S</span><em>◆</em>
+      <span>HPLC QUEUE · 3 SAMPLES</span><em>◆</em><span>pH METER · CAL 08:12</span><em>◆</em>
+      <span>TODAY · 14 REACTIONS ON THE BOARD</span><em>◆</em><span>−80 °C FREEZER · NOMINAL</span><em>◆</em>
+      <span>LAST SAFETY AUDIT · PASSED</span><em>◆</em><span>COFFEE · C₈H₁₀N₄O₂ REPLENISHED</span><em>◆</em>
+    </div>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker fu" style="--d:.05s">Kimiyā · Independent Research Practice · Karachi</p>
+        <h1>
+          <span class="ln"><span class="ln-in" style="--d:.15s">Synthesis is the argument;</span></span>
+          <span class="ln"><span class="ln-in em" style="--d:.32s">spectra are the proof.</span></span>
+        </h1>
+        <p class="hero-sub fu" style="--d:.5s">Kimiyā is a bench-first chemistry research practice working across synthesis, isolation and analysis — for universities, industry, and the merely curious. From first weigh-out to final spectrum, every decimal accounted for.</p>
+        <div class="hero-cta fu" style="--d:.65s">
+          <a class="btn solid" href="#contact">Start a collaboration →</a>
+          <a class="btn" href="#publications">Read our papers</a>
+        </div>
+        <p class="hero-note fu" style="--d:.8s">NOW ACCEPTING PROJECTS FOR Q1 2027 · REMOTE BRIEFS WELCOME WORLDWIDE</p>
+      </div>
+      <div class="fu" style="--d:.4s">
+        <div class="fig" id="figbox">
+          <canvas id="mol" aria-label="Live-drawn skeletal structure of caffeine"></canvas>
+          <span class="corner c1">+</span><span class="corner c2">+</span><span class="corner c3">+</span><span class="corner c4">+</span>
+          <div class="fig-tag"><span class="live"></span>FIG. 01 — LIVE RENDER</div>
+          <div class="fig-cap"><span>CAFFEINE · 1,3,7-TRIMETHYLXANTHINE</span><span>C₈H₁₀N₄O₂ · 194.19 g/mol</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula rev">
+      <p class="formula-lbl">FIG. 02 —<br>ELEMENTAL COMPOSITION OF THE MOLECULE ABOVE</p>
+      <div class="ftiles">
+        <div class="ftile"><span class="z">Z = 06</span><span class="cnt">×8</span><div class="sym">C</div><div class="fn">Carbon</div></div>
+        <div class="ftile"><span class="z">Z = 01</span><span class="cnt">×10</span><div class="sym">H</div><div class="fn">Hydrogen</div></div>
+        <div class="ftile"><span class="z">Z = 07</span><span class="cnt">×4</span><div class="sym">N</div><div class="fn">Nitrogen</div></div>
+        <div class="ftile"><span class="z">Z = 08</span><span class="cnt">×2</span><div class="sym">O</div><div class="fn">Oxygen</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESEARCH PROGRAMME ================= -->
+<section class="sec" id="programme">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <span class="sec-idx">§ 01</span><h2>Research programme</h2>
+      <span class="sec-note">Five active lines of inquiry · hover to preview</span>
+    </div>
+    <div class="res-row rev" data-img="https://picsum.photos/seed/chemistry-synthesis-flask/460/600">
+      <span class="res-i">i.</span>
+      <div class="res-t"><h3>Synthetic Methodology</h3><p>New routes to stubborn bonds — catalysis, C–H activation and greener solvent systems that survive scale-up.</p></div>
+      <div class="res-tags"><span>Pd catalysis</span><span>Flow</span><span>DoE</span></div>
+      <span class="res-arr">→</span>
+    </div>
+    <div class="res-row rev" data-img="https://picsum.photos/seed/natural-products-botany/460/600" style="--d:.06s">
+      <span class="res-i">ii.</span>
+      <div class="res-t"><h3>Natural Product Isolation</h3><p>From crude plant extract to pure compound: extraction, fractionation and dereplication without chasing ghosts.</p></div>
+      <div class="res-tags"><span>LC-MS</span><span>Chromatography</span><span>Ethnobotany</span></div>
+      <span class="res-arr">→</span>
+    </div>
+    <div class="res-row rev" data-img="https://picsum.photos/seed/computational-orbitals-lab/460/600" style="--d:.12s">
+      <span class="res-i">iii.</span>
+      <div class="res-t"><h3>Physical &amp; Computational</h3><p>Kinetics, isotope effects and DFT — mechanisms proposed, then made to defend themselves against the data.</p></div>
+      <div class="res-tags"><span>DFT</span><span>Eyring plots</span><span>Stopped-flow</span></div>
+      <span class="res-arr">→</span>
+    </div>
+    <div class="res-row rev" data-img="https://picsum.photos/seed/hplc-vials-analysis/460/600" style="--d:.18s">
+      <span class="res-i">iv.</span>
+      <div class="res-t"><h3>Analytical Method Development</h3><p>HPLC and GC methods built, validated and documented — impurity profiling that stands up to regulators.</p></div>
+      <div class="res-tags"><span>HPLC</span><span>GC-MS</span><span>ICH validation</span></div>
+      <span class="res-arr">→</span>
+    </div>
+    <div class="res-row rev" data-img="https://picsum.photos/seed/polymer-materials-film/460/600" style="--d:.24s">
+      <span class="res-i">v.</span>
+      <div class="res-t"><h3>Materials &amp; Formulation</h3><p>Polymers, coatings and stability windows — thermal behaviour measured, not assumed.</p></div>
+      <div class="res-tags"><span>DSC / TGA</span><span>Rheology</span><span>Ageing studies</span></div>
+      <span class="res-arr">→</span>
+    </div>
+  </div>
+</section>
+
+<!-- floating preview image -->
+<div id="preview" aria-hidden="true"><img src="" alt=""></div>
+
+<!-- ================= FACILITIES ================= -->
+<section class="sec" id="facilities" style="background:var(--paper2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <span class="sec-idx">§ 02</span><h2>Instrument bench</h2>
+      <span class="sec-note">Read the tiles · hover for specifications</span>
+    </div>
+    <div class="tiles">
+      <div class="tile rev" tabindex="0" style="--c:var(--prus)"><div class="tile-top"><span class="mono">01</span><i class="dot"></i></div><div class="tile-sym">NM</div><div class="tile-name">400 MHz NMR</div><div class="spec"><p>¹H · ¹³C · 2D suite (COSY, HSQC, HMBC). Structure elucidation down to 0.6 mg.<span class="mono">SPECTROSCOPY</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--prus);--d:.05s"><div class="tile-top"><span class="mono">02</span><i class="dot"></i></div><div class="tile-sym">MS</div><div class="tile-name">ESI Q-TOF MS</div><div class="spec"><p>High-resolution mass, accurate to 2 ppm. ESI / APCI sources, tandem capability.<span class="mono">SPECTROSCOPY</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--moss);--d:.1s"><div class="tile-top"><span class="mono">03</span><i class="dot"></i></div><div class="tile-sym">HP</div><div class="tile-name">HPLC · DAD</div><div class="spec"><p>Analytical + semi-prep. Method development, validation, fraction collection.<span class="mono">SEPARATION</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--moss);--d:.15s"><div class="tile-top"><span class="mono">04</span><i class="dot"></i></div><div class="tile-sym">GC</div><div class="tile-name">GC-MS</div><div class="spec"><p>Volatiles, headspace, derivatised acids. NIST + in-house libraries.<span class="mono">SEPARATION</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--prus);--d:.2s"><div class="tile-top"><span class="mono">05</span><i class="dot"></i></div><div class="tile-sym">IR</div><div class="tile-name">FT-IR · ATR</div><div class="spec"><p>Quick identity checks and functional-group confirmation, neat or in KBr.<span class="mono">SPECTROSCOPY</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--prus);--d:.25s"><div class="tile-top"><span class="mono">06</span><i class="dot"></i></div><div class="tile-sym">UV</div><div class="tile-name">UV-Vis</div><div class="spec"><p>Kinetics in the cuvette. Temperature-controlled cell holder, 190–1100 nm.<span class="mono">SPECTROSCOPY</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--plum);--d:.3s"><div class="tile-top"><span class="mono">07</span><i class="dot"></i></div><div class="tile-sym">XR</div><div class="tile-name">Powder XRD</div><div class="spec"><p>Polymorph screening and phase ID. Single-crystal referrals via partner lab.<span class="mono">SOLID STATE</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--rust);--d:.35s"><div class="tile-top"><span class="mono">08</span><i class="dot"></i></div><div class="tile-sym">TG</div><div class="tile-name">DSC · TGA</div><div class="spec"><p>Thermal transitions, decomposition onsets, purity by melting behaviour.<span class="mono">THERMAL</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--verm);--d:.4s"><div class="tile-top"><span class="mono">09</span><i class="dot"></i></div><div class="tile-sym">hν</div><div class="tile-name">Photoreactor</div><div class="spec"><p>LED array, 365–460 nm, cooled. Photochemistry without the mercury lamp drama.<span class="mono">SYNTHESIS</span></p></div></div>
+      <div class="tile rev" tabindex="0" style="--c:var(--verm);--d:.45s"><div class="tile-top"><span class="mono">10</span><i class="dot"></i></div><div class="tile-sym">GB</div><div class="tile-name">Glovebox</div><div class="spec"><p>N₂ atmosphere, O₂ &lt; 1 ppm. Air-free weighing, storage and Schlenk line beside.<span class="mono">SYNTHESIS</span></p></div></div>
+      <div class="tile vacancy rev" style="--d:.5s"><div><p>Your instrument here?</p><span class="mono">Partner labs · on request</span></div></div>
+    </div>
+    <p class="fac-note rev">ALL INSTRUMENTS SERVICED QUARTERLY · BOOKINGS OPEN TO EXTERNAL USERS · TRAINING PROVIDED, PATIENCE REQUIRED</p>
+  </div>
+</section>
+
+<!-- ================= STATS BAND ================= -->
+<section class="band">
+  <div class="wrap">
+    <div class="band-grid">
+      <div class="stat rev"><div class="num"><span data-n="47">0</span></div><div class="lbl">Peer-reviewed<br>publications</div></div>
+      <div class="stat rev" style="--d:.1s"><div class="num"><span data-n="312">0</span><b>+</b></div><div class="lbl">Novel compounds<br>characterised</div></div>
+      <div class="stat rev" style="--d:.2s"><div class="num"><span data-n="12">0</span></div><div class="lbl">Technology transfers<br>&amp; patents filed</div></div>
+      <div class="stat rev" style="--d:.3s"><div class="num"><span data-n="8">0</span></div><div class="lbl">Countries in active<br>collaboration</div></div>
+    </div>
+    <p class="band-note rev">FIGURES AUDITED TWICE A YEAR · LAST COUNT NOV 2026 · NO ROUNDING UP, EVER</p>
+  </div>
+</section>
+
+<!-- ================= PUBLICATIONS ================= -->
+<section class="sec" id="publications">
+  <div class="wrap">
+    <div class="sec-head rev"><span class="sec-idx">§ 03</span><h2>Selected publications</h2><span class="sec-note">47 total · five shown · reprints on request</span></div>
+    <article class="pub rev"><div class="pub-y">2026</div><div class="pub-m"><h3 class="pub-t">Solvent-Controlled Regioselectivity in the Pd-Catalysed C–H Arylation of Substituted Thiophenes</h3><p class="pub-a">A. Siddiqui, R. Farooq, M. Lindqvist, H. Qureshi — <em>J. Org. Chem.</em> 91 (4), 1180–1194</p></div><div class="pub-r"><span>Ki-26-041 · CITED ×18</span><a class="pub-l" href="#contact">Request reprint ↗</a></div></article>
+    <article class="pub rev" style="--d:.06s"><div class="pub-y">2025</div><div class="pub-m"><h3 class="pub-t">Rapid Dereplication of Benzylisoquinoline Alkaloids Using LC-MS/MS Molecular Networking</h3><p class="pub-a">R. Farooq, A. Siddiqui — <em>Phytochem. Anal.</em> 36 (8), 902–917</p></div><div class="pub-r"><span>Ki-25-117 · CITED ×43</span><a class="pub-l" href="#contact">Request reprint ↗</a></div></article>
+    <article class="pub rev" style="--d:.12s"><div class="pub-y">2025</div><div class="pub-m"><h3 class="pub-t">Kinetic Evidence for a Masked Pre-equilibrium in Base-Promoted Ester Hydrolysis</h3><p class="pub-a">M. Lindqvist, A. Siddiqui — <em>J. Phys. Org. Chem.</em> 38 (2), e4471</p></div><div class="pub-r"><span>Ki-25-022 · CITED ×27</span><a class="pub-l" href="#contact">Request reprint ↗</a></div></article>
+    <article class="pub rev" style="--d:.18s"><div class="pub-y">2024</div><div class="pub-m"><h3 class="pub-t">Benchmarking DFT Functionals for Conformational Preferences of Drug-like Sulfonamides</h3><p class="pub-a">M. Lindqvist, R. Farooq — <em>Org. Biomol. Chem.</em> 22 (31), 6233–6245</p></div><div class="pub-r"><span>Ki-24-086 · CITED ×61</span><a class="pub-l" href="#contact">Request reprint ↗</a></div></article>
+    <article class="pub rev" style="--d:.24s"><div class="pub-y">2024</div><div class="pub-m"><h3 class="pub-t">Defining Thermal Stability Windows for Acrylate Coatings Under Accelerated UV Weathering</h3><p class="pub-a">H. Qureshi, A. Siddiqui — <em>Prog. Org. Coat.</em> 187, 108112</p></div><div class="pub-r"><span>Ki-24-009 · CITED ×35</span><a class="pub-l" href="#contact">Request reprint ↗</a></div></article>
+    <div class="pub-more rev"><a class="btn" href="#contact">Full publication list →</a></div>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section class="sec" id="method" style="background:var(--paper2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head rev"><span class="sec-idx">§ 04</span><h2>Method</h2><span class="sec-note">How a project moves through the lab</span></div>
+    <div class="method-grid">
+      <div class="method-left rev">
+        <h2>From first weigh-out<br>to <em>final spectrum.</em></h2>
+        <p>Six stages, no shortcuts. Every project — whether a three-week analysis or a two-year synthesis campaign — runs through the same discipline.</p>
+        <span class="sop">SOP Ki-04 · rev 3.2 · Nov 2026</span>
+      </div>
+      <div>
+        <div class="step rev"><span class="step-n">01</span><div><h3>Inquiry &amp; literature survey</h3><p>A structured review of what is known, then a falsifiable question. If nobody has tried it — or everybody has and failed interestingly — we proceed.</p><span class="mono">OUTPUT · SCOPING MEMO, 5 DAYS</span></div></div>
+        <div class="step rev" style="--d:.06s"><span class="step-n">02</span><div><h3>Design of experiment</h3><p>Controls, blanks, randomised runs. Safety review and a green-solvent screen before the first bottle is opened.</p><span class="mono">OUTPUT · EXPERIMENTAL PLAN + HAZARD SHEET</span></div></div>
+        <div class="step rev" style="--d:.12s"><span class="step-n">03</span><div><h3>Execution at the bench</h3><p>Millimole to multigram. Catalysis, photochemistry, air-free technique — all logged in searchable electronic lab notebooks.</p><span class="mono">OUTPUT · WEEKLY RAW-DATA DIGEST</span></div></div>
+        <div class="step rev" style="--d:.18s"><span class="step-n">04</span><div><h3>Characterisation</h3><p>Every compound earns its structure: NMR, mass spec, IR, melting point, elemental analysis. No exceptions, no “data not shown”.</p><span class="mono">OUTPUT · FULL SPECTRAL PACKAGE</span></div></div>
+        <div class="step rev" style="--d:.24s"><span class="step-n">05</span><div><h3>Interpretation</h3><p>Statistics, error bars, and an honest account of what the data does not say. Negative results get written up too.</p><span class="mono">OUTPUT · ANNOTATED ANALYSIS</span></div></div>
+        <div class="step rev" style="--d:.3s"><span class="step-n">06</span><div><h3>Delivery</h3><p>Full report, archived spectra, and publication or technology transfer — your call, our diligence.</p><span class="mono">OUTPUT · REPORT + 10-YEAR DATA RETENTION</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PEOPLE ================= -->
+<section class="sec" id="people">
+  <div class="wrap">
+    <div class="sec-head rev"><span class="sec-idx">§ 05</span><h2>People</h2><span class="sec-note">Four at the bench · many hands in the gloves</span></div>
+    <div class="people">
+      <div class="person rev"><div class="ph"><img src="https://picsum.photos/seed/chemist-portrait-ayesha/420/500" alt="Dr. Ayesha Siddiqui, Principal Investigator" loading="lazy"></div><div class="pi"><span class="id">Ki · 01</span><h3>Dr. Ayesha Siddiqui</h3><p class="role">Founder · Principal Investigator</p><p class="bio">Method development and total-synthesis heritage. Fifteen years at the hood, still runs her own columns.</p></div></div>
+      <div class="person rev" style="--d:.08s"><div class="ph"><img src="https://picsum.photos/seed/chemist-portrait-rehan/420/500" alt="Dr. Rehan Farooq, Head of Analytical Chemistry" loading="lazy"></div><div class="pi"><span class="id">Ki · 02</span><h3>Dr. Rehan Farooq</h3><p class="role">Head of Analytical Chemistry</p><p class="bio">Keeps the spectrometers honest. LC-MS, NMR, trace analysis — and a healthy suspicion of clean baselines.</p></div></div>
+      <div class="person rev" style="--d:.16s"><div class="ph"><img src="https://picsum.photos/seed/chemist-portrait-mara/420/500" alt="Dr. Mara Lindqvist, Computational Chemistry" loading="lazy"></div><div class="pi"><span class="id">Ki · 03</span><h3>Dr. Mara Lindqvist</h3><p class="role">Computational &amp; Physical Chemistry</p><p class="bio">DFT, kinetics and the occasional Eyring plot at 2 a.m. Believes every mechanism deserves a computed barrier.</p></div></div>
+      <div class="person rev" style="--d:.24s"><div class="ph"><img src="https://picsum.photos/seed/chemist-portrait-hassan/420/500" alt="Hassan Qureshi, Senior Research Associate" loading="lazy"></div><div class="pi"><span class="id">Ki · 04</span><h3>Hassan Qureshi</h3><p class="role">Senior Research Associate</p><p class="bio">Natural products and isolation work. Patience in excess; keeps the plant extract library labelled in triplicate.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="sec contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head rev"><span class="sec-idx">§ 06</span><h2>Collaborate</h2><span class="sec-note">Replies within two working days</span></div>
+    <div class="contact-grid">
+      <div class="rev">
+        <h2>Bring us<br>a <em>molecule.</em></h2>
+        <p class="lead">A route that won't close, a peak you can't assign, an extract with secrets — describe the problem and we'll answer with a straight view, including “we're not the right lab for this,” when that's the truth.</p>
+        <div class="c-detail">
+          <div><b>EMAIL</b><span><a href="mailto:bench@kimiya.pk">bench@kimiya.pk</a></span></div>
+          <div><b>THE BENCH</b><span>Lab 7, Block C, Science Park, Karachi</span></div>
+          <div><b>HOURS</b><span>Mon–Sat · 09:00–19:00 PKT</span></div>
+          <div><b>COORDINATES</b><span>24.86° N, 67.01° E</span></div>
+          <div><b>PGP</b><span>Key available on request. NDAs welcome, confidentiality assumed.</span></div>
+        </div>
+      </div>
+      <form id="cform" class="rev" style="--d:.15s" novalidate>
+        <div class="f-row">
+          <div class="field"><label for="f1">Your name</label><input id="f1" type="text" required autocomplete="name" placeholder="Dr. —"></div>
+          <div class="field"><label for="f2">Affiliation</label><input id="f2" type="text" placeholder="University / company / independent"></div>
+        </div>
+        <div class="field"><label for="f3">Project type</label>
+          <select id="f3">
+            <option>Synthesis / route development</option>
+            <option>Analytical work / structure elucidation</option>
+            <option>Natural product isolation</option>
+            <option>Computational study</option>
+            <option>Consulting — something else entirely</option>
+          </select>
+        </div>
+        <div class="field"><label for="f4">Brief description</label><textarea id="f4" placeholder="Target, scale, deadline, and whatever keeps you up at night about it."></textarea></div>
+        <div><button type="submit" class="btn solid">Send to the bench →</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-mark rev">Kimiyā<span>.</span></div>
+    <p class="foot-sub rev">From the old word for the art of transformation — alchemy become chemistry.</p>
+    <div class="foot-grid rev">
+      <div class="foot-col mono"><a href="#programme">Programme</a><br><a href="#facilities">Facilities</a><br><a href="#publications">Publications</a></div>
+      <div class="foot-col mono"><a href="#method">Method</a><br><a href="#people">People</a><br><a href="#contact">Collaborate</a></div>
+      <div class="foot-col mono"><a href="mailto:bench@kimiya.pk">bench@kimiya.pk</a><br>Karachi · 24.86° N<br>67.01° E</div>
+      <div class="foot-col mono" style="max-width:280px">Set in Fraunces, Archivo &amp; IBM Plex Mono. The molecule above is drawn live on this page — not a stock image.</div>
+    </div>
+    <div class="foot-legal">
+      <span>© MMXXVI KIMIYĀ RESEARCH · ALL RESULTS REPRODUCIBLE OR REFUNDED IN PATIENCE</span>
+      <span>Ki · KIMIYĀ · EST. 2019</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var INK="#1C1913", PAPER="#F3EFE3", PRUS="#27506F", VERM="#C2421D";
+
+  /* ---------- header + progress ---------- */
+  var hdr=document.getElementById("hdr"), prog=document.getElementById("prog");
+  function onScroll(){
+    hdr.classList.toggle("scrolled", window.scrollY>8);
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    prog.style.width=(max>0?(h.scrollTop/max)*100:0)+"%";
+  }
+  window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+
+  /* ---------- mobile menu ---------- */
+  var burger=document.getElementById("burger"), nav=document.getElementById("nav");
+  burger.addEventListener("click",function(){
+    var open=nav.classList.toggle("open");
+    document.body.classList.toggle("menu-open",open);
+    burger.setAttribute("aria-expanded",open);
+  });
+  nav.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){
+    nav.classList.remove("open");document.body.classList.remove("menu-open");burger.setAttribute("aria-expanded","false");
+  });});
+
+  /* ---------- reveal on scroll ---------- */
+  var revs=document.querySelectorAll(".rev, .sec-head");
+  if("IntersectionObserver" in window && !REDUCED){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} });
+    },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+    revs.forEach(function(el){io.observe(el);});
+  } else { revs.forEach(function(el){el.classList.add("in");}); }
+
+  /* ---------- count-up ---------- */
+  var nums=document.querySelectorAll(".num span[data-n]");
+  function countUp(el){
+    var target=parseInt(el.dataset.n,10), t0=null, dur=1500;
+    function tick(t){
+      if(!t0)t0=t;
+      var p=Math.min((t-t0)/dur,1), e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*e);
+      if(p<1)requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  if(REDUCED || !("IntersectionObserver" in window)){
+    nums.forEach(function(el){el.textContent=el.dataset.n;});
+  } else {
+    var io2=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ countUp(e.target); io2.unobserve(e.target);} });
+    },{threshold:.5});
+    nums.forEach(function(el){io2.observe(el);});
+  }
+
+  /* ---------- research hover preview ---------- */
+  var prev=document.getElementById("preview"), pimg=prev.querySelector("img");
+  var fine=window.matchMedia("(pointer:fine)").matches;
+  if(fine && !REDUCED){
+    var tx=0,ty=0,px=0,py=0;
+    document.querySelectorAll(".res-row").forEach(function(r){
+      r.addEventListener("mouseenter",function(){ pimg.src=r.dataset.img; prev.classList.add("on"); });
+      r.addEventListener("mouseleave",function(){ prev.classList.remove("on"); });
+    });
+    window.addEventListener("mousemove",function(e){ tx=e.clientX; ty=e.clientY; },{passive:true});
+    (function loop(){
+      px+=(tx-px)*.12; py+=(ty-py)*.12;
+      prev.style.transform="translate("+(px+24)+"px,"+(py-160)+"px) rotate(-4deg)";
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---------- molecule canvas (caffeine skeletal) ---------- */
+  var wrap=document.getElementById("figbox"), cv=document.getElementById("mol");
+  if(cv && wrap){
+    var ctx=cv.getContext("2d");
+    var A={C4:[0,0],C5:[1,0],N1:[1.5,-0.866],C2:[0.5,-1.732],N3:[0,-1.732],C6:[-0.5,-0.866],
+           N9:[-0.309,0.951],C8:[0.5,1.539],N7:[1.309,0.951],O2:[1,-2.6],O6:[-1.5,-0.866],
+           M1:[2,-1.732],M3:[-1,-1.732],M7:[2.26,1.26]};
+    var B=[["C4","C5",2],["C5","N1",1],["N1","C2",1],["C2","N3",1],["N3","C6",1],["C6","C4",1],
+           ["C5","N7",1],["N7","C8",1],["C8","N9",1],["N9","C4",1],
+           ["C2","O2",2],["C6","O6",2],["N1","M1",1],["N3","M3",1],["N7","M7",1]];
+    var LAB={N1:"N",N3:"N",N7:"N",N9:"N",O2:"O",O6:"O"};
+    var keys=Object.keys(A), cx=0, cy=0;
+    keys.forEach(function(k){cx+=A[k][0];cy+=A[k][1];}); cx/=keys.length; cy/=keys.length;
+    var maxR=0;
+    keys.forEach(function(k){maxR=Math.max(maxR,Math.hypot(A[k][0]-cx,A[k][1]-cy));});
+    var W=0,H=0,dpr=1;
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      W=wrap.clientWidth; H=wrap.clientHeight;
+      cv.width=W*dpr; cv.height=H*dpr;
+    }
+    resize(); window.addEventListener("resize",function(){resize(); if(REDUCED)draw(0);});
+    var mx=0,my=0,tmx=0,tmy=0;
+    if(!REDUCED){
+      wrap.addEventListener("pointermove",function(e){
+        var r=wrap.getBoundingClientRect();
+        tmx=((e.clientX-r.left)/r.width-0.5)*2; tmy=((e.clientY-r.top)/r.height-0.5)*2;
+      });
+      wrap.addEventListener("pointerleave",function(){tmx=0;tmy=0;});
+    }
+    function draw(t){
+      mx+=(tmx-mx)*.06; my+=(tmy-my)*.06;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,W,H);
+      var pad=66, scale=(Math.min(W,H)/2-pad)/maxR;
+      var rot=Math.sin(t*0.00023)*0.05+mx*0.055;
+      var ox=W/2+mx*10, oy=H/2-8+my*8, P={};
+      keys.forEach(function(k,i){
+        var x=(A[k][0]-cx), y=(A[k][1]-cy);
+        var br=REDUCED?1:1+Math.sin(t*0.0011+i*1.7)*0.014;
+        x*=br; y*=br;
+        var X=x*Math.cos(rot)-y*Math.sin(rot), Y=x*Math.sin(rot)+y*Math.cos(rot);
+        P[k]=[ox+X*scale, oy+Y*scale];
+      });
+      ctx.lineCap="round";
+      B.forEach(function(b){
+        var a1=P[b[0]], a2=P[b[1]], x1=a1[0],y1=a1[1],x2=a2[0],y2=a2[1];
+        var dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len, tr=13;
+        if(LAB[b[0]]){x1+=ux*tr;y1+=uy*tr;}
+        if(LAB[b[1]]){x2-=ux*tr;y2-=uy*tr;}
+        ctx.strokeStyle=INK; ctx.lineWidth=1.6;
+        if(b[2]===1){
+          ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+        } else {
+          var pxx=-uy*2.6, pyy=ux*2.6;
+          ctx.beginPath();ctx.moveTo(x1+pxx,y1+pyy);ctx.lineTo(x2+pxx,y2+pyy);ctx.stroke();
+          ctx.beginPath();ctx.moveTo(x1-pxx,y1-pyy);ctx.lineTo(x2-pxx,y2-pyy);ctx.stroke();
+        }
+      });
+      Object.keys(LAB).forEach(function(k){
+        var p=P[k], ch=LAB[k];
+        ctx.fillStyle=PAPER; ctx.beginPath(); ctx.arc(p[0],p[1],10.5,0,7); ctx.fill();
+        ctx.fillStyle=(ch==="N")?PRUS:VERM;
+        ctx.font='600 16px Fraunces, Georgia, serif';
+        ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillText(ch,p[0],p[1]+1);
+      });
+    }
+    if(REDUCED){ draw(0); }
+    else { (function loop(t){ draw(t||0); requestAnimationFrame(loop); })(0); }
+  }
+
+  /* ---------- form toast ---------- */
+  var form=document.getElementById("cform"), toast=document.getElementById("toast"), tt;
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    toast.textContent="Received and logged. Expect a reply within two working days. — the bench";
+    toast.classList.add("show");
+    form.reset();
+    clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove("show");},5000);
+  });
+})();
+</script>
+</body>
+</html>
